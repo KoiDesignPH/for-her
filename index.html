@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Will You Be My Valentine?</title>
+    <style>
+        /* --- GENERAL STYLING --- */
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #fce4ec;
+            font-family: 'Arial', sans-serif;
+            overflow: hidden; 
+        }
+
+        .container {
+            text-align: center;
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            max-width: 90%;
+            width: 400px;
+        }
+
+        img {
+            width: 100%;
+            max-height: 250px;
+            object-fit: cover;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            color: #5d4037;
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        /* --- BUTTONS --- */
+        .btn-container {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            position: relative;
+        }
+
+        button {
+            padding: 12px 30px;
+            font-size: 18px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            /* This makes the movement smooth */
+            transition: transform 0.3s ease, filter 0.3s ease;
+        }
+
+        #yes-btn {
+            background-color: #e91e63;
+            color: white;
+            font-weight: bold;
+            z-index: 10; /* Keeps "Yes" clickable */
+        }
+
+        #yes-btn:hover {
+            transform: scale(1.05);
+        }
+
+        #no-btn {
+            background-color: #eeeeee;
+            color: #333;
+            /* Important: We rely on 'transform' for movement now */
+            position: relative; 
+        }
+
+        /* The class we add via JS to create the blur effect */
+        .fast-move {
+            filter: blur(4px); /* Motion Blur strength */
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container" id="question-page">
+        <img src="question-photo.png" alt="Cute couple photo">
+        
+        <h1>Will you be my Valentine? 💖</h1>
+        
+        <div class="btn-container">
+            <button id="yes-btn" onclick="sayYes()">Yes 💘</button>
+            <button id="no-btn" onmouseover="moveButton()" onclick="moveButton()">No 🙅‍♂️</button>
+        </div>
+    </div>
+
+    <div class="container hidden" id="success-page">
+        <img src="success-photo.jpg" alt="Success photo">
+        
+        <h1>I knew you'd say yes! 🥰</h1>
+        <p>And yet they say I got no rizz 💐</p>
+    </div>
+
+    <script>
+        // Variables to track state
+        let hasMoved = false;
+
+        function moveButton() {
+            const noBtn = document.getElementById('no-btn');
+            
+            // 1. Get the button's current position and size
+            const btnRect = noBtn.getBoundingClientRect();
+            
+            // 2. Calculate safe boundaries (so it stays on screen)
+            // We subtract the button size so it doesn't clip off the edge
+            const maxX = window.innerWidth - btnRect.width - 20;
+            const maxY = window.innerHeight - btnRect.height - 20;
+
+            // 3. Generate a random x,y position on the screen
+            const randomX = Math.random() * maxX;
+            const randomY = Math.random() * maxY;
+
+            // 4. Calculate the "difference" (delta) between where it is now 
+            // and where we want it to go.
+            // IMPORTANT: We must account for the initial position on the first move
+            
+            // If it's the first time moving, we calculate from its natural HTML spot
+            // If it's already moved, the transform handles the relative math
+            
+            // Actually, simpler math: We want to place it at absolute randomX, randomY
+            // But 'transform' is relative to the ORIGINAL position.
+            
+            // Solution: We need the ORIGINAL position of the button (before any moves)
+            // We can get this by temporarily removing the transform or just calculating once.
+            
+            // Let's use absolute positioning relative to viewport for the math, 
+            // but apply it via transform to keep the layout space ("Yes" button won't move).
+            
+            // Get the container's position to offset our math
+            const containerRect = document.querySelector('.btn-container').getBoundingClientRect();
+            
+            // The "No" button's original spot inside that container
+            // This is a bit tricky, so here is the "cheat":
+            // We will just calculate the translation needed to hit the random screen coordinate.
+            
+            // Current X/Y on screen
+            const currentX = btnRect.left;
+            const currentY = btnRect.top;
+            
+            // Distance to travel
+            const deltaX = randomX - currentX;
+            const deltaY = randomY - currentY;
+            
+            // If we have already transformed, we need to ADD the new delta to the OLD transform
+            // But getting current transform values is hard.
+            // EASIER WAY:
+            // 1. Calculate target X/Y relative to the *viewport*.
+            // 2. Subtract the button's *initial* X/Y (which never changes).
+            
+            // Let's save the initial position on the first hover
+            if (!window.initialNoBtnRect) {
+                window.initialNoBtnRect = noBtn.getBoundingClientRect();
+            }
+            
+            const finalX = randomX - window.initialNoBtnRect.left;
+            const finalY = randomY - window.initialNoBtnRect.top;
+
+            // 5. Apply the Transform (Slide)
+            noBtn.style.transform = `translate(${finalX}px, ${finalY}px)`;
+
+            // 6. Add "Motion Blur"
+            noBtn.classList.add('fast-move');
+            
+            // Remove the blur after the transition (0.3s) so it becomes crisp again
+            setTimeout(() => {
+                noBtn.classList.remove('fast-move');
+            }, 300);
+        }
+
+        function sayYes() {
+            document.getElementById('question-page').classList.add('hidden');
+            document.getElementById('success-page').classList.remove('hidden');
+        }
+    </script>
+
+</body>
+</html>
